@@ -18,6 +18,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [apiKeyDraft, setApiKeyDraft] = useState(progress.geminiApiKey);
+  const [keySavedFlash, setKeySavedFlash] = useState(false);
 
   useEffect(() => {
     const load = () => setVoices(getAvailableEnglishVoices());
@@ -122,9 +123,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             className="btn-secondary"
             style={{ alignSelf: 'flex-start', padding: '7px 12px', fontSize: '0.8rem' }}
-            onClick={() => onUpdate({ geminiApiKey: apiKeyDraft.trim() })}
+            onClick={() => {
+              onUpdate({ geminiApiKey: apiKeyDraft.trim() });
+              setKeySavedFlash(true);
+              setTimeout(() => setKeySavedFlash(false), 2000);
+            }}
           >
-            Save API Key Locally
+            {keySavedFlash ? 'Saved Locally ✓' : 'Save API Key Locally'}
           </button>
         </div>
 

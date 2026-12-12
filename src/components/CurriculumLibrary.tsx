@@ -112,7 +112,16 @@ export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({
                   <div className="xs" style={{ marginTop: 2 }}>{hb.middleClassTrap}</div>
                 </div>
                 <div className="compare-warm">
-                  <div className="xs" style={{ color: 'var(--sage)', fontWeight: 700 }}>Millionaire / Builder Shift:</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="xs" style={{ color: 'var(--sage)', fontWeight: 700 }}>Millionaire / Builder Shift:</span>
+                    <button
+                      className="xs"
+                      style={{ color: 'var(--sage)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}
+                      onClick={() => speakText(hb.millionaireShift, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI })}
+                    >
+                      <Volume2 size={13} /> Hear
+                    </button>
+                  </div>
                   <div className="xs" style={{ marginTop: 2 }}>{hb.millionaireShift}</div>
                 </div>
               </div>

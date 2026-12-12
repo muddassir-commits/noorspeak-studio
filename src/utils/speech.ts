@@ -42,15 +42,19 @@ export function speakText(
   utterance.rate = options?.rate ?? 0.94;
   utterance.pitch = 1.0;
 
-  const voices = getAvailableEnglishVoices();
-  if (options?.voiceURI) {
-    const match = voices.find((v) => v.voiceURI === options.voiceURI);
-    if (match) utterance.voice = match;
-  } else {
-    const preferred =
-      voices.find((v) => /natural|neural|daniel|samantha|rishi|google.*english|en-in|en-gb/i.test(v.name)) ||
-      voices[0];
-    if (preferred) utterance.voice = preferred;
+  try {
+    const voices = getAvailableEnglishVoices();
+    if (options?.voiceURI) {
+      const match = voices.find((v) => v.voiceURI === options.voiceURI);
+      if (match) utterance.voice = match;
+    } else {
+      const preferred =
+        voices.find((v) => /natural|neural|daniel|samantha|rishi|google.*english|en-in|en-gb/i.test(v.name)) ||
+        voices[0];
+      if (preferred) utterance.voice = preferred;
+    }
+  } catch {
+    // Some WebViews disallow assigning custom voice objects
   }
 
   let finished = false;
