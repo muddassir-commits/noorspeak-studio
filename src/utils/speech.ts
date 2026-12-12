@@ -173,7 +173,7 @@ interface PatternRule {
 const GRAMMAR_AND_TONE_RULES: PatternRule[] = [
   {
     pattern: /\bmyself\s+([a-z]+)/i,
-    replacement: (_m, name) => `I'm ${name.charAt(0).toUpperCase() + name.slice(1)}`,
+    replacement: (_m, name) => `I'm ${name.charAt(0).toUpperCase() + name.slice(1)} —`,
     note: 'Use "I\'m [Name]" instead of "Myself [Name]" — it sounds natural and confident globally.',
     reason: 'Replaced "Myself" with "I\'m"',
   },
@@ -185,7 +185,7 @@ const GRAMMAR_AND_TONE_RULES: PatternRule[] = [
   },
   {
     pattern: /\bdo one thing\b/i,
-    replacement: 'tell you what',
+    replacement: 'tell you what,',
     note: '"Do one thing" sounds commanding in English. "Tell you what" or "How about we..." sounds collaborative.',
     reason: 'Softened "do one thing"',
   },
@@ -287,6 +287,7 @@ function polishTextGrammar(text: string): {
     .replace(/\bdont\b/gi, "don't")
     .replace(/\bcant\b/gi, "can't")
     .replace(/\bwont\b/gi, "won't")
+    .replace(/([.!?]){2,}/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
 

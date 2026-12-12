@@ -156,8 +156,9 @@ export const CoachChat: React.FC<CoachChatProps> = ({ progress, onSessionTurn })
     if (voiceToVoiceRef.current || fromVoiceTurn) {
       let spokenScript = reply.partnerReply;
       if (speakCorrectionRef.current && reply.coaching.upgradedVersion) {
+        const cleanUpgrade = reply.coaching.upgradedVersion.replace(/[.!?]+$/, '');
         if (reply.coaching.hasCorrection) {
-          spokenScript = `Quick polish: try saying, ${reply.coaching.upgradedVersion}. And here is my reply: ${reply.partnerReply}`;
+          spokenScript = `Quick polish: try saying, ${cleanUpgrade}. And here is my reply: ${reply.partnerReply}`;
         } else {
           spokenScript = `Clean English! ${reply.partnerReply}`;
         }
