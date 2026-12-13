@@ -16,6 +16,7 @@ import { IOSInstallModal } from './components/IOSInstallModal';
 import { SettingsModal } from './components/SettingsModal';
 import { VoiceCameraStudio } from './components/VoiceCameraStudio';
 import { PillarId, TabId, UserProgress } from './types';
+import { primeSpeechSynthesis } from './utils/speech';
 
 const STORAGE_KEY = 'noorspeak_progress_v2';
 
@@ -62,6 +63,7 @@ export default function App() {
   const [libraryPillar, setLibraryPillar] = useState<PillarId | 'all' | 'saved'>('all');
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [communicateSignal, setCommunicateSignal] = useState(0);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', progress.theme);
@@ -92,6 +94,13 @@ export default function App() {
   const handleNavigate = (tab: TabId, pillar?: PillarId) => {
     if (pillar) setLibraryPillar(pillar);
     setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartCommunicate = () => {
+    primeSpeechSynthesis();
+    setCommunicateSignal((s) => s + 1);
+    setActiveTab('coach');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -154,6 +163,7 @@ export default function App() {
           <HomeDashboard
             progress={progress}
             onNavigate={handleNavigate}
+            onStartCommunicate={handleStartCommunicate}
             onSelectMood={(mood) => touchActivity({ dailyMood: mood })}
             onToggleHabit={handleToggleHabit}
             onOpenInstallGuide={() => setShowInstallModal(true)}
@@ -163,6 +173,7 @@ export default function App() {
         {activeTab === 'coach' && (
           <CoachChat
             progress={progress}
+            autoStartSignal={communicateSignal}
             onSessionTurn={() =>
               touchActivity({
                 sessionsCompleted: progress.sessionsCompleted + 1,

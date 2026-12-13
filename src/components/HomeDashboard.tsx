@@ -23,6 +23,7 @@ import { PillarId, TabId, UserProgress } from '../types';
 interface HomeDashboardProps {
   progress: UserProgress;
   onNavigate: (tab: TabId, pillar?: PillarId) => void;
+  onStartCommunicate: () => void;
   onSelectMood: (mood: string) => void;
   onToggleHabit: (id: string) => void;
   onOpenInstallGuide: () => void;
@@ -64,6 +65,7 @@ function PillarIcon({ name, color }: { name: string; color: string }) {
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   progress,
   onNavigate,
+  onStartCommunicate,
   onSelectMood,
   onToggleHabit,
   onOpenInstallGuide,
@@ -88,17 +90,34 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </button>
         </div>
 
-        <h1 style={{ fontSize: '1.5rem', marginTop: 12, lineHeight: 1.22 }}>
-          Humble heart, calm voice, street-smart eyes &amp; unstoppable scale.
-        </h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
+          <img
+            src="./vikram-mentor.jpg"
+            alt="Vikram Mentor"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: '50%',
+              objectFit: 'cover',
+              objectPosition: 'center 20%',
+              border: '2px solid rgba(232, 157, 108, 0.55)',
+              flexShrink: 0,
+            }}
+          />
+          <div>
+            <h1 style={{ fontSize: '1.42rem', lineHeight: 1.2 }}>
+              Sit across from Vikram &amp; talk live.
+            </h1>
+          </div>
+        </div>
         <p className="muted small" style={{ marginTop: 8, maxWidth: '64ch' }}>
-          Overcome voice &amp; camera fear, master warm English fluency, spark interest, negotiate &amp; sell
-          without begging, spot the cunningness of the world, and build millionaire habits from scratch.
+          Overcome voice &amp; camera fear, master warm humble English, keep conversations flowing,
+          negotiate &amp; sell without begging, spot the cunningness of the world, and build millionaire habits.
         </p>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
-          <button className="btn-primary" onClick={() => onNavigate('coach')}>
-            <MessageCircleHeart size={17} /> Talk to Vikram Mentor
+          <button className="btn-primary" onClick={onStartCommunicate}>
+            <MessageCircleHeart size={17} /> Communicate Live
           </button>
           <button className="btn-secondary" onClick={() => onNavigate('studio')}>
             <Mic size={16} /> Voice &amp; Reel Studio
