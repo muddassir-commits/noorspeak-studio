@@ -3,12 +3,9 @@ import { ChatMessage, RoleplayScenario } from '../types';
 // --- Text-to-Speech (Gemini Neural Human Voice + Natural Browser Fallback) & iOS Audio Unlock ---
 let speechPrimed = false;
 let singletonAudio: HTMLAudioElement | null = null;
+let silentUnlockUrl: string | null = null;
 let activeSpeakId = 0;
 const geminiAudioCache = new Map<string, string>();
-
-// 44-byte valid silent WAV (1 sample) to unlock iOS Safari audio on tap
-const SILENT_WAV_DATA_URI =
-  'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
 function getSharedAudio(): HTMLAudioElement | null {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
@@ -24,7 +21,11 @@ export function primeSpeechSynthesis(): void {
   try {
     const audio = getSharedAudio();
     if (audio && !speechPrimed) {
-      audio.src = SILENT_WAV_DATA_URI;
+      if (!silentUnlockUrl) {
+        // 48 bytes (24 silent 16-bit PCM samples) so Chrome/iOS never hits range errors
+        silentUnlockUrl = pcmBase64ToWavUrl('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 8000);
+      }
+      audio.src = silentUnlockUrl;
       audio.volume = 0.01;
       audio.play().catch(() => {});
     }
