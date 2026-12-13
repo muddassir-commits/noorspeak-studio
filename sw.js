@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noorspeak-v7';
+const CACHE_NAME = 'noorspeak-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
