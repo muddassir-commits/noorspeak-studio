@@ -92,6 +92,13 @@ button {
   background: none;
 }
 
+.chip,
+.card,
+.card-soft,
+button {
+  scroll-margin-top: 82px;
+}
+
 /* App Shell */
 .app-shell {
   min-height: 100dvh;

@@ -78,6 +78,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
   const speakCorrectionRef = useRef(speakCorrectionFirst);
   const voiceTurnHandledRef = useRef(false);
   const lastAutoSignalRef = useRef(0);
+  const prevMsgLenRef = useRef(messages.length);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -100,8 +101,11 @@ export const CoachChat: React.FC<CoachChatProps> = ({
   }, [speakCorrectionFirst]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, voicePhase]);
+    if (viewMode === 'chat' && messages.length > prevMsgLenRef.current) {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+    prevMsgLenRef.current = messages.length;
+  }, [messages.length, viewMode]);
 
   useEffect(() => {
     return () => {
