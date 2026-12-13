@@ -79,7 +79,6 @@ export const CoachChat: React.FC<CoachChatProps> = ({
   const speakCorrectionRef = useRef(speakCorrectionFirst);
   const voiceTurnHandledRef = useRef(false);
   const lastAutoSignalRef = useRef(0);
-  const prevMsgLenRef = useRef(messages.length);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -102,11 +101,8 @@ export const CoachChat: React.FC<CoachChatProps> = ({
   }, [speakCorrectionFirst]);
 
   useEffect(() => {
-    if (viewMode === 'chat' && messages.length > prevMsgLenRef.current) {
-      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-    prevMsgLenRef.current = messages.length;
-  }, [messages.length, viewMode]);
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, voicePhase]);
 
   useEffect(() => {
     return () => {
@@ -152,7 +148,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
       window.setTimeout(() => {
         if (selfVideoRef.current) {
           selfVideoRef.current.srcObject = stream;
-          selfVideoRef.current.play().catch(() => {});
+          selfVideoRef.current.play().catch(() => { });
         }
       }, 60);
     } catch {
@@ -458,19 +454,19 @@ export const CoachChat: React.FC<CoachChatProps> = ({
                       voicePhase === 'speaking'
                         ? '#E89D6C'
                         : voicePhase === 'listening'
-                        ? '#86B89A'
-                        : voicePhase === 'thinking'
-                        ? '#D9A760'
-                        : '#86B89A',
+                          ? '#86B89A'
+                          : voicePhase === 'thinking'
+                            ? '#D9A760'
+                            : '#86B89A',
                   }}
                 />
                 {voicePhase === 'speaking'
                   ? `${scenario.partnerName} is speaking to you...`
                   : voicePhase === 'listening'
-                  ? 'Listening to you... speak calmly'
-                  : voicePhase === 'thinking'
-                  ? `${scenario.partnerName} is thinking...`
-                  : `${scenario.partnerName} · Sitting across from you`}
+                    ? 'Listening to you... speak calmly'
+                    : voicePhase === 'thinking'
+                      ? `${scenario.partnerName} is thinking...`
+                      : `${scenario.partnerName} · Sitting across from you`}
               </div>
 
               {selfCamOn && (
