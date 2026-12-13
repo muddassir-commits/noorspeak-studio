@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { KeyRound, Moon, RotateCcw, Sun, Volume2, X } from 'lucide-react';
 import { UserProgress } from '../types';
-import { getAvailableEnglishVoices, speakText, testGeminiConnection } from '../utils/speech';
+import { getAvailableEnglishVoices, primeSpeechSynthesis, speakText, testGeminiConnection } from '../utils/speech';
 
 interface SettingsModalProps {
   progress: UserProgress;
@@ -65,30 +65,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               className="xs"
               style={{ color: 'var(--accent)', fontWeight: 700 }}
-              onClick={() =>
-                speakText("Hey! Take a breath. You're doing great.", {
+              onClick={() => {
+                primeSpeechSynthesis();
+                speakText("Hey brother! Take a breath, relax your shoulders, and let's talk calmly like old friends.", {
                   rate: progress.ttsRate,
                   voiceURI: progress.preferredVoiceURI,
-                })
-              }
+                  geminiApiKey: progress.geminiApiKey,
+                  geminiVoiceName: progress.geminiVoiceName,
+                });
+              }}
             >
               Test Voice
             </button>
           </div>
           <input
             type="range"
-            min={0.72}
-            max={1.15}
+            min={0.78}
+            max={1.2}
             step={0.02}
             value={progress.ttsRate}
             onChange={(e) => onUpdate({ ttsRate: Number(e.target.value) })}
             className="range-slider"
           />
 
+          <div>
+            <label className="xs muted" style={{ display: 'block', marginBottom: 4 }}>
+              Human AI Voice Style (Active when Gemini Key is set):
+            </label>
+            <select
+              value={progress.geminiVoiceName || 'Charon'}
+              onChange={(e) =>
+                onUpdate({
+                  geminiVoiceName: e.target.value as UserProgress['geminiVoiceName'],
+                })
+              }
+              className="card-soft"
+              style={{ width: '100%', padding: '8px 10px', fontSize: '0.84rem' }}
+            >
+              <option value="Charon">Charon — Calm, Grounded Mentor</option>
+              <option value="Fenrir">Fenrir — Passionate Founder Energy</option>
+              <option value="Orus">Orus — Warm, Deep &amp; Steady</option>
+              <option value="Puck">Puck — Friendly &amp; Conversational</option>
+              <option value="Kore">Kore — Soft &amp; Encouraging</option>
+            </select>
+          </div>
+
           {voices.length > 0 && (
             <div>
               <label className="xs muted" style={{ display: 'block', marginBottom: 4 }}>
-                Preferred English Voice:
+                Fallback Device Voice (Used offline):
               </label>
               <select
                 value={progress.preferredVoiceURI}

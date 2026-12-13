@@ -117,7 +117,14 @@ export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({
                     <button
                       className="xs"
                       style={{ color: 'var(--sage)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}
-                      onClick={() => speakText(hb.millionaireShift, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI })}
+                      onClick={() =>
+                        speakText(hb.millionaireShift, {
+                          rate: progress.ttsRate,
+                          voiceURI: progress.preferredVoiceURI,
+                          geminiApiKey: progress.geminiApiKey,
+                          geminiVoiceName: progress.geminiVoiceName,
+                        })
+                      }
                     >
                       <Volume2 size={13} /> Hear
                     </button>
@@ -164,7 +171,14 @@ export const CurriculumLibrary: React.FC<CurriculumLibraryProps> = ({
                     <button
                       className="xs"
                       style={{ color: 'var(--sage)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}
-                      onClick={() => speakText(card.warmAndNatural, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI })}
+                      onClick={() =>
+                        speakText(card.warmAndNatural, {
+                          rate: progress.ttsRate,
+                          voiceURI: progress.preferredVoiceURI,
+                          geminiApiKey: progress.geminiApiKey,
+                          geminiVoiceName: progress.geminiVoiceName,
+                        })
+                      }
                     >
                       <Volume2 size={14} /> Hear
                     </button>

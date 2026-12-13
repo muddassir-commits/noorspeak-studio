@@ -62,6 +62,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
     modelUsed?: string;
     geminiError?: string;
   } | null>(null);
+  const [voiceEngineTag, setVoiceEngineTag] = useState<'gemini-tts' | 'browser-tts' | null>(null);
 
   // Face-to-Face optional self camera PiP
   const [selfCamOn, setSelfCamOn] = useState(false);
@@ -177,6 +178,17 @@ export const CoachChat: React.FC<CoachChatProps> = ({
     ]);
   };
 
+  const speakLine = (line: string, onEnd?: () => void) => {
+    speakText(line, {
+      rate: progress.ttsRate,
+      voiceURI: progress.preferredVoiceURI,
+      geminiApiKey: progress.geminiApiKey,
+      geminiVoiceName: progress.geminiVoiceName,
+      onAudioReady: (engine) => setVoiceEngineTag(engine),
+      onEnd,
+    });
+  };
+
   const startFaceToFaceCall = () => {
     setMicNote(null);
     primeSpeechSynthesis();
@@ -191,17 +203,13 @@ export const CoachChat: React.FC<CoachChatProps> = ({
     const greetingLine = latestPartner?.text || scenarioRef.current.openingLine;
 
     setVoicePhase('speaking');
-    speakText(greetingLine, {
-      rate: progress.ttsRate,
-      voiceURI: progress.preferredVoiceURI,
-      onEnd: () => {
-        setVoicePhase('idle');
-        if (handsFreeRef.current) {
-          window.setTimeout(() => {
-            if (handsFreeRef.current) startVoiceTurn();
-          }, 350);
-        }
-      },
+    speakLine(greetingLine, () => {
+      setVoicePhase('idle');
+      if (handsFreeRef.current) {
+        window.setTimeout(() => {
+          if (handsFreeRef.current) startVoiceTurn();
+        }, 350);
+      }
     });
   };
 
@@ -268,19 +276,15 @@ export const CoachChat: React.FC<CoachChatProps> = ({
       }
 
       setVoicePhase('speaking');
-      speakText(spokenScript, {
-        rate: progress.ttsRate,
-        voiceURI: progress.preferredVoiceURI,
-        onEnd: () => {
-          setVoicePhase('idle');
-          if (handsFreeRef.current) {
-            window.setTimeout(() => {
-              if (handsFreeRef.current) {
-                startVoiceTurn();
-              }
-            }, 420);
-          }
-        },
+      speakLine(spokenScript, () => {
+        setVoicePhase('idle');
+        if (handsFreeRef.current) {
+          window.setTimeout(() => {
+            if (handsFreeRef.current) {
+              startVoiceTurn();
+            }
+          }, 420);
+        }
       });
     } else {
       setVoicePhase('idle');
@@ -413,8 +417,9 @@ export const CoachChat: React.FC<CoachChatProps> = ({
             {aiStatusNote?.source === 'gemini'
               ? `Gemini Live (${aiStatusNote.modelUsed})`
               : progress.geminiApiKey
-              ? 'Gemini Live Configured'
+              ? 'Gemini Live + Human Voice'
               : 'Smart Mentor Ready'}
+            {voiceEngineTag === 'gemini-tts' ? ' · Human Voice' : ''}
           </span>
         </div>
         <button
@@ -495,10 +500,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
                       style={{ color: 'var(--accent)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       onClick={() => {
                         primeSpeechSynthesis();
-                        speakText(latestUserWithCoach.coaching!.upgradedVersion, {
-                          rate: 0.9,
-                          voiceURI: progress.preferredVoiceURI,
-                        });
+                        speakLine(latestUserWithCoach.coaching!.upgradedVersion);
                       }}
                     >
                       <Volume2 size={13} /> Hear Line
@@ -524,10 +526,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
                     onClick={() => {
                       if (latestPartnerMsg) {
                         primeSpeechSynthesis();
-                        speakText(latestPartnerMsg.text, {
-                          rate: progress.ttsRate,
-                          voiceURI: progress.preferredVoiceURI,
-                        });
+                        speakLine(latestPartnerMsg.text);
                       }
                     }}
                   >
@@ -756,7 +755,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       onClick={() => {
                         primeSpeechSynthesis();
-                        speakText(msg.text, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI });
+                        speakLine(msg.text);
                       }}
                     >
                       <Volume2 size={14} /> Listen
@@ -791,7 +790,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
                           style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 600 }}
                           onClick={() => {
                             primeSpeechSynthesis();
-                            speakText(msg.coaching!.upgradedVersion, { rate: 0.9, voiceURI: progress.preferredVoiceURI });
+                            speakLine(msg.coaching!.upgradedVersion);
                           }}
                         >
                           <Volume2 size={13} /> Hear it
@@ -865,7 +864,7 @@ export const CoachChat: React.FC<CoachChatProps> = ({
                 className="btn-secondary"
                 onClick={() => {
                   primeSpeechSynthesis();
-                  speakText(scenario.openingLine, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI });
+                  speakLine(scenario.openingLine);
                 }}
               >
                 <Volume2 size={15} /> Replay Prompt

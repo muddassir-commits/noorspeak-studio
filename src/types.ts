@@ -168,4 +168,5 @@ export interface UserProgress {
   ttsRate: number;
   preferredVoiceURI: string;
   geminiApiKey: string;
+  geminiVoiceName?: 'Charon' | 'Fenrir' | 'Orus' | 'Puck' | 'Kore';
 }

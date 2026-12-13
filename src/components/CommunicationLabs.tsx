@@ -97,6 +97,14 @@ export const CommunicationLabs: React.FC<CommunicationLabsProps> = ({
   const [selectedNeg, setSelectedNeg] = useState<Record<string, string>>({});
   const [sandboxText, setSandboxText] = useState(SOFTENER_EXAMPLES[0]);
 
+  const speakLab = (text: string) =>
+    speakText(text, {
+      rate: progress.ttsRate,
+      voiceURI: progress.preferredVoiceURI,
+      geminiApiKey: progress.geminiApiKey,
+      geminiVoiceName: progress.geminiVoiceName,
+    });
+
   const softened = transformSentenceWarmly(sandboxText || 'I am fine.');
 
   return (
@@ -190,7 +198,7 @@ export const CommunicationLabs: React.FC<CommunicationLabsProps> = ({
                   <button
                     className="btn-secondary"
                     style={{ alignSelf: 'flex-start', padding: '6px 12px', fontSize: '0.78rem' }}
-                    onClick={() => speakText(picked.text, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI })}
+                    onClick={() => speakLab(picked.text)}
                   >
                     <Volume2 size={14} /> Hear Vikram’s Delivery
                   </button>
@@ -261,7 +269,7 @@ export const CommunicationLabs: React.FC<CommunicationLabsProps> = ({
                   <button
                     className="btn-secondary"
                     style={{ alignSelf: 'flex-start', padding: '6px 12px', fontSize: '0.78rem' }}
-                    onClick={() => speakText(picked.text, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI })}
+                    onClick={() => speakLab(picked.text)}
                   >
                     <Volume2 size={14} /> Hear Sales Delivery
                   </button>
@@ -338,7 +346,7 @@ export const CommunicationLabs: React.FC<CommunicationLabsProps> = ({
                   <button
                     className="btn-secondary"
                     style={{ alignSelf: 'flex-start', padding: '6px 12px', fontSize: '0.78rem' }}
-                    onClick={() => speakText(chosen.text, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI })}
+                    onClick={() => speakLab(chosen.text)}
                   >
                     <Volume2 size={14} /> Hear Selected Reply
                   </button>
@@ -444,7 +452,7 @@ export const CommunicationLabs: React.FC<CommunicationLabsProps> = ({
                 <button
                   className="btn-secondary"
                   style={{ padding: '6px 11px', fontSize: '0.78rem' }}
-                  onClick={() => speakText(cf.magneticVersion, { rate: 0.9, voiceURI: progress.preferredVoiceURI })}
+                  onClick={() => speakLab(cf.magneticVersion)}
                 >
                   <Volume2 size={14} /> Hear Delivery
                 </button>
@@ -493,7 +501,7 @@ export const CommunicationLabs: React.FC<CommunicationLabsProps> = ({
                   <button
                     className="xs muted"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                    onClick={() => speakText(item.text, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI })}
+                    onClick={() => speakLab(item.text)}
                   >
                     <Volume2 size={14} /> Hear
                   </button>
@@ -512,3 +520,4 @@ export const CommunicationLabs: React.FC<CommunicationLabsProps> = ({
     </div>
   );
 };
+

@@ -35,9 +35,10 @@ const DEFAULT_PROGRESS: UserProgress = {
   checkedHabitsToday: [],
   dailyMood: 'hungry',
   theme: 'dark',
-  ttsRate: 0.94,
+  ttsRate: 1.0,
   preferredVoiceURI: '',
   geminiApiKey: '',
+  geminiVoiceName: 'Charon',
 };
 
 function loadProgress(): UserProgress {

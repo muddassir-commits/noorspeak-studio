@@ -227,8 +227,8 @@ export const VoiceCameraStudio: React.FC<VoiceCameraStudioProps> = ({
               const wc = transcript.trim().split(/\s+/).filter(Boolean).length;
               if (wc >= 3) setWpm(Math.round(wc / mins));
             },
-            onError: () => {},
-            onEnd: () => {},
+            onError: () => { },
+            onEnd: () => { },
           });
         } catch {
           // keep recorder running even if SpeechRecognition skips
@@ -415,7 +415,12 @@ export const VoiceCameraStudio: React.FC<VoiceCameraStudioProps> = ({
                 className="btn-secondary"
                 onClick={() => {
                   primeSpeechSynthesis();
-                  speakText(currentPrompt.warmAndNatural, { rate: progress.ttsRate, voiceURI: progress.preferredVoiceURI });
+                  speakText(currentPrompt.warmAndNatural, {
+                    rate: progress.ttsRate,
+                    voiceURI: progress.preferredVoiceURI,
+                    geminiApiKey: progress.geminiApiKey,
+                    geminiVoiceName: progress.geminiVoiceName,
+                  });
                 }}
               >
                 <Volume2 size={15} /> Hear Founder Delivery
@@ -424,10 +429,15 @@ export const VoiceCameraStudio: React.FC<VoiceCameraStudioProps> = ({
                 className="btn-secondary"
                 onClick={() => {
                   primeSpeechSynthesis();
-                  speakText(currentPrompt.warmAndNatural, { rate: 0.78, voiceURI: progress.preferredVoiceURI });
+                  speakText(currentPrompt.warmAndNatural, {
+                    rate: 0.82,
+                    voiceURI: progress.preferredVoiceURI,
+                    geminiApiKey: progress.geminiApiKey,
+                    geminiVoiceName: progress.geminiVoiceName,
+                  });
                 }}
               >
-                <Sparkles size={15} /> Slow (0.78x)
+                <Sparkles size={15} /> Slow (0.82x)
               </button>
             </div>
           </section>
