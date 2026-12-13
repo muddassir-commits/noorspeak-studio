@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { KeyRound, Moon, RotateCcw, Sun, Volume2, X } from 'lucide-react';
 import { UserProgress } from '../types';
-import { getAvailableEnglishVoices, speakText } from '../utils/speech';
+import { getAvailableEnglishVoices, speakText, testGeminiConnection } from '../utils/speech';
 
 interface SettingsModalProps {
   progress: UserProgress;
@@ -19,6 +19,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [apiKeyDraft, setApiKeyDraft] = useState(progress.geminiApiKey);
   const [keySavedFlash, setKeySavedFlash] = useState(false);
+  const [testState, setTestState] = useState<{ status: 'idle' | 'testing' | 'ok' | 'fail'; message?: string }>({
+    status: 'idle',
+  });
 
   useEffect(() => {
     const load = () => setVoices(getAvailableEnglishVoices());
@@ -120,17 +123,43 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             className="card-soft"
             style={{ width: '100%', padding: '8px 10px', fontSize: '0.84rem' }}
           />
-          <button
-            className="btn-secondary"
-            style={{ alignSelf: 'flex-start', padding: '7px 12px', fontSize: '0.8rem' }}
-            onClick={() => {
-              onUpdate({ geminiApiKey: apiKeyDraft.trim() });
-              setKeySavedFlash(true);
-              setTimeout(() => setKeySavedFlash(false), 2000);
-            }}
-          >
-            {keySavedFlash ? 'Saved Locally ✓' : 'Save API Key Locally'}
-          </button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              className="btn-secondary"
+              style={{ padding: '7px 12px', fontSize: '0.8rem' }}
+              onClick={() => {
+                onUpdate({ geminiApiKey: apiKeyDraft.trim() });
+                setKeySavedFlash(true);
+                setTimeout(() => setKeySavedFlash(false), 2000);
+              }}
+            >
+              {keySavedFlash ? 'Saved Locally ✓' : 'Save API Key Locally'}
+            </button>
+            <button
+              className="btn-secondary"
+              style={{ padding: '7px 12px', fontSize: '0.8rem' }}
+              disabled={testState.status === 'testing'}
+              onClick={async () => {
+                const trimmed = apiKeyDraft.trim();
+                onUpdate({ geminiApiKey: trimmed });
+                setTestState({ status: 'testing' });
+                const res = await testGeminiConnection(trimmed);
+                if (res.ok) {
+                  setTestState({ status: 'ok', message: `Connected ✓ (${res.model})` });
+                } else {
+                  setTestState({ status: 'fail', message: res.error || 'Connection failed' });
+                }
+              }}
+            >
+              {testState.status === 'testing' ? 'Testing...' : 'Test Gemini Key'}
+            </button>
+          </div>
+          {testState.status === 'ok' && (
+            <p className="xs" style={{ color: 'var(--sage)', fontWeight: 700 }}>{testState.message}</p>
+          )}
+          {testState.status === 'fail' && (
+            <p className="xs" style={{ color: 'var(--rose)', fontWeight: 600 }}>{testState.message}</p>
+          )}
         </div>
 
         {/* Reset */}

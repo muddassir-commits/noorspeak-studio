@@ -47,6 +47,11 @@ export const CoachChat: React.FC<CoachChatProps> = ({ progress, onSessionTurn })
   const [voicePhase, setVoicePhase] = useState<VoicePhase>('idle');
   const [liveSpeechDraft, setLiveSpeechDraft] = useState('');
   const [micNote, setMicNote] = useState<string | null>(null);
+  const [aiStatusNote, setAiStatusNote] = useState<{
+    source: 'gemini' | 'local';
+    modelUsed?: string;
+    geminiError?: string;
+  } | null>(null);
 
   const srRef = useRef<{ stop: () => void } | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -134,6 +139,11 @@ export const CoachChat: React.FC<CoachChatProps> = ({ progress, onSessionTurn })
       scenario: activeScenario,
       history: updatedHistory,
       geminiApiKey: progress.geminiApiKey,
+    });
+    setAiStatusNote({
+      source: reply.source,
+      modelUsed: reply.modelUsed,
+      geminiError: reply.geminiError,
     });
 
     setMessages((prev) => {
@@ -294,7 +304,11 @@ export const CoachChat: React.FC<CoachChatProps> = ({ progress, onSessionTurn })
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <span className="badge">{scenario.difficulty}</span>
             <span className="xs" style={{ color: 'var(--sage)', fontWeight: 700 }}>
-              {progress.geminiApiKey ? 'Gemini Live Mentor Active' : 'Smart Mentor Engine Ready'}
+              {aiStatusNote?.source === 'gemini'
+                ? `Gemini Live (${aiStatusNote.modelUsed})`
+                : progress.geminiApiKey
+                ? 'Gemini Live Configured'
+                : 'Smart Mentor Engine Ready'}
             </span>
           </div>
           <button
@@ -311,6 +325,11 @@ export const CoachChat: React.FC<CoachChatProps> = ({ progress, onSessionTurn })
         </div>
         <div className="xs" style={{ color: 'var(--accent)' }}>{scenario.hinglishTag}</div>
         <div className="xs muted">Mission: {scenario.goal}</div>
+        {aiStatusNote?.geminiError && (
+          <div className="xs" style={{ color: 'var(--rose)', marginTop: 2 }}>
+            Gemini key fallback note: {aiStatusNote.geminiError} (used built-in mentor so you can keep practicing)
+          </div>
+        )}
       </section>
 
       {/* Voice-to-Voice Live Console */}

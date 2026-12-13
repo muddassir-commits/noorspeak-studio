@@ -165,6 +165,59 @@ export function startSpeechRecognition(callbacks: {
 export interface CoachResponsePayload {
   partnerReply: string;
   coaching: NonNullable<ChatMessage['coaching']>;
+  source: 'gemini' | 'local';
+  modelUsed?: string;
+  geminiError?: string;
+}
+
+const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+
+function extractJsonObject(raw: string): any {
+  const cleaned = raw
+    .trim()
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+export async function testGeminiConnection(apiKey: string): Promise<{
+  ok: boolean;
+  model?: string;
+  error?: string;
+}> {
+  const key = apiKey.trim();
+  if (!key) return { ok: false, error: 'Please paste a Gemini API key first.' };
+
+  let lastError = 'Connection failed.';
+  for (const model of GEMINI_MODELS) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
+            generationConfig: { maxOutputTokens: 8 },
+          }),
+        }
+      );
+      if (res.ok) {
+        return { ok: true, model };
+      }
+      const errBody = await res.json().catch(() => null);
+      const msg = errBody?.error?.message || `HTTP ${res.status}`;
+      lastError = `${model}: ${msg}`;
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        if (/api key/i.test(msg)) return { ok: false, error: msg };
+      }
+    } catch (e: any) {
+      lastError = e?.message || 'Network error';
+    }
+  }
+  return { ok: false, error: lastError };
 }
 
 interface PatternRule {
@@ -381,6 +434,7 @@ function analyzeUserMessageLocally(
 
   return {
     partnerReply,
+    source: 'local',
     coaching: {
       warmthScore,
       humilityNote,
@@ -469,9 +523,10 @@ export async function generateCoachReply(params: {
 }): Promise<CoachResponsePayload> {
   const { userText, scenario, history, geminiApiKey } = params;
 
+  let lastGeminiError: string | undefined;
+
   if (geminiApiKey && geminiApiKey.trim().length > 10) {
-    try {
-      const systemPrompt = `You are ${scenario.partnerName} (${scenario.partnerRole}).
+    const systemPrompt = `You are ${scenario.partnerName} (${scenario.partnerRole}).
 You are mentoring a passionate learner from a low-middle-class background who wants voice-to-voice English coaching, grammar/tone polishing, confidence to overcome voice & camera anxiety, warm humble communication, keeping conversations interesting, public speaking, negotiation, sales, marketing, millionaire habits, smart legal leverage, and street-smart awareness of world cunningness.
 Scenario: ${scenario.title} — Goal: ${scenario.goal}
 Respond strictly in valid JSON with this exact shape:
@@ -488,51 +543,66 @@ Respond strictly in valid JSON with this exact shape:
   }
 }`;
 
-      const recentHistory = history
-        .slice(-6)
-        .map((m) => `${m.sender === 'partner' ? scenario.partnerName : 'User'}: ${m.text}`)
-        .join('\n');
+    const recentHistory = history
+      .slice(-6)
+      .map((m) => `${m.sender === 'partner' ? scenario.partnerName : 'User'}: ${m.text}`)
+      .join('\n');
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
-          geminiApiKey.trim()
-        )}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  {
-                    text: `${systemPrompt}\n\nRecent conversation:\n${recentHistory}\n\nUser just said: "${userText}"`,
-                  },
-                ],
+    for (const model of GEMINI_MODELS) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+            geminiApiKey.trim()
+          )}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    {
+                      text: `${systemPrompt}\n\nRecent conversation:\n${recentHistory}\n\nUser just said: "${userText}"`,
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                temperature: 0.72,
+                responseMimeType: 'application/json',
               },
-            ],
-            generationConfig: {
-              temperature: 0.72,
-              responseMimeType: 'application/json',
-            },
-          }),
-        }
-      );
+            }),
+          }
+        );
 
-      if (res.ok) {
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (rawText) {
-          const parsed = JSON.parse(rawText);
-          if (parsed?.partnerReply && parsed?.coaching) {
-            return parsed as CoachResponsePayload;
+        if (res.ok) {
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) {
+            const parsed = extractJsonObject(rawText);
+            if (parsed?.partnerReply && parsed?.coaching) {
+              return {
+                partnerReply: parsed.partnerReply,
+                coaching: parsed.coaching,
+                source: 'gemini',
+                modelUsed: model,
+              };
+            }
+          }
+        } else {
+          const errBody = await res.json().catch(() => null);
+          lastGeminiError = errBody?.error?.message || `HTTP ${res.status}`;
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            if (/api key/i.test(lastGeminiError || '')) break;
           }
         }
+      } catch (e: any) {
+        lastGeminiError = e?.message || 'Network error';
       }
-    } catch {
-      // Fall back cleanly to local coach engine
     }
   }
 
-  return analyzeUserMessageLocally(userText, scenario, history.length);
+  const local = analyzeUserMessageLocally(userText, scenario, history.length);
+  return { ...local, geminiError: lastGeminiError };
 }
