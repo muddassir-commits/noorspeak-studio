@@ -180,8 +180,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 progress.dailyMood === 'playful'
                   ? 'studio'
                   : progress.dailyMood === 'hungry'
-                  ? 'coach'
-                  : 'labs'
+                    ? 'coach'
+                    : 'labs'
               )
             }
           >
@@ -295,3 +295,4 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     </div>
   );
 };
+
