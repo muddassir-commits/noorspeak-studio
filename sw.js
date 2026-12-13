@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noorspeak-v5';
+const CACHE_NAME = 'noorspeak-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
+  './vikram-mentor.jpg',
 ];
 
 self.addEventListener('install', (event) => {
